@@ -79,12 +79,12 @@ class cldoc_generate(Command):
             sys.exit(1)
 
         for f in coffee_files:
-            with open(os.path.join('html', 'coffee', f)) as ff:
+            with open(os.path.join('html', 'coffee', f), 'rb') as ff:
                 sp.stdin.write(ff.read())
 
         sp.stdin.close()
 
-        with open('html/javascript/cldoc.js', 'w') as out:
+        with open('html/javascript/cldoc.js', 'wb') as out:
             out.write(sp.stdout.read())
 
         sp.wait()
@@ -101,7 +101,7 @@ class cldoc_generate(Command):
             except:
                 pass
 
-        args = [self.sass, '--output-style', 'compressed']
+        args = [self.sass, '--style=compressed']
         files = ['html/sass/cldoc.scss', 'html/styles/cldoc.css']
 
         subprocess.call(args + files)
@@ -123,10 +123,9 @@ class cldoc_generate(Command):
         except:
             pass
 
-        fout = file('cldoc/data/index.html', 'w')
-
-        proc = subprocess.Popen(args, stdout=fout)
-        proc.wait()
+        with open('cldoc/data/index.html', 'wb') as fout:
+            proc = subprocess.Popen(args, stdout=fout)
+            proc.wait()
 
     def run(self):
         self.run_coffee()
